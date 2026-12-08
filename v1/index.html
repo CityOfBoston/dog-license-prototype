@@ -744,7 +744,7 @@
               <div class="review-block">
                 <div class="review-block__header"><p class="review-block__title">License fees</p></div>
                 <table class="review-fee-table" id="review-fees"></table>
-                <p class="review-fee-note">An online service charge of 2.75% (minimum $1.00) applies. You'll continue to Invoice Cloud to complete payment.</p>
+                <p class="review-fee-note">AMEX, Discover, MasterCard and Visa are accepted brands for making online payments.<br>A service charge of 2.75% ($1.00 minimum) will be added for credit and debit cards.</p>
               </div>
               <div class="step-buttons">
                 <button type="button" class="btn-back" id="btn-review-back">
@@ -1167,6 +1167,7 @@
             '<div class="review-dl__row"><dt>Color</dt><dd>'+esc(color)+'</dd></div>'+
             '<div class="review-dl__row"><dt>Sex / status</dt><dd>'+esc(sexLbl)+'</dd></div>'+
             '<div class="review-dl__row"><dt>Age</dt><dd>'+age+'</dd></div>'+
+            '<div class="review-dl__row"><dt>Rabies issued</dt><dd>'+esc(d.vaccDate||'—')+'</dd></div>'+
             '<div class="review-dl__row"><dt>Rabies expires</dt><dd>'+esc(d.expDate||'—')+'</dd></div>'+
             docRows+
           '</dl>'+
