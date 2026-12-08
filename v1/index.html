@@ -297,6 +297,7 @@
     .rcard--matched .rcard__header,.rcard--selected .rcard__header { background:#f2f7ff; }
     .rcard__name { font-family:var(--font-ui);font-weight:700;font-size:15px;color:var(--cob-navy);flex:1;min-width:0;line-height:1.3;margin:0; }
     .rcard--matched .rcard__name { font-size:16px; }
+    .renew-rabies-warning { background:#fcf5f2;border-left:3px solid #bf2a1f;padding:10px 14px;border-radius:0 4px 4px 0;font-family:var(--font-ui);font-size:14px;color:#58585b;line-height:1.55;margin:0 0 12px; }
     .rcard__rabies { background:#fcf5f2;border-left:3px solid #bf2a1f;padding:10px 14px; }
     .rcard__rabies-title { font-family:var(--font-ui);font-weight:700;font-size:14px;color:#bf2a1f;margin:0; }
     .rcard__rabies-body { font-family:var(--font-ui);font-size:14px;color:#58585b;line-height:1.55;margin:3px 0 0; }
@@ -543,8 +544,8 @@
                       <span style="font-family:var(--font-ui);font-size:14px;color:var(--cob-text-weak);margin-top:2px;">You can find your license number on your dog's tag or previous license records.</span>
                     </div>
                     <div class="field">
-                      <label for="ls-year-n">License year <span class="req" aria-hidden="true">*</span></label>
-                      <input type="text" id="ls-year-n" placeholder="e.g. 2024" maxlength="4" inputmode="numeric">
+                      <label for="ls-year-n">License year</label>
+                      <select id="ls-year-n"><option value="">Select a year</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option>2015</option><option>2014</option><option>2013</option><option>2012</option><option>2011</option></select>
                     </div>
                   </div>
                   <div class="field-row field-row--2">
@@ -566,7 +567,7 @@
                     <div class="field"><label for="ls-lname">Owner's last name <span class="req" aria-hidden="true">*</span></label><input type="text" id="ls-lname"></div>
                   </div>
                   <div class="field-row field-row--2">
-                    <div class="field"><label for="ls-year-name">License year <span class="req" aria-hidden="true">*</span></label><input type="text" id="ls-year-name" placeholder="e.g. 2024" maxlength="4" inputmode="numeric"></div>
+                    <div class="field"><label for="ls-year-name">License year</label><select id="ls-year-name"><option value="">Select a year</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option>2015</option><option>2014</option><option>2013</option><option>2012</option><option>2011</option></select></div>
                     <div class="field"><label for="ls-dog-name">Dog's name <span class="req" aria-hidden="true">*</span></label><input type="text" id="ls-dog-name"></div>
                   </div>
                   <div class="validation-summary" id="search-name-val"><p>Please fill in all required fields before searching.</p></div>
@@ -619,6 +620,7 @@
                 <div id="name-results-list"></div>
               </div>
 
+              <p id="renew-rabies-warning" class="renew-rabies-warning" hidden>One or more selected dogs has an expired rabies certificate. You'll need to provide updated vaccination information in the next step.</p>
               <div class="step-buttons">
                 <button type="button" class="btn-back" id="btn-find-another">
                   <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -834,13 +836,16 @@
     var MAX_DOGS = 3;
     var COLORS = ['Black','Brown','White','Gray / Silver','Tan / Beige','Golden / Yellow','Red / Rust','Brindle','Merle','Spotted / Patched','Other'];
     var BREEDS = ['American Bulldog','American Pit Bull Terrier','Beagle','Border Collie','Boston Terrier','Boxer','Bulldog','Chihuahua','Cocker Spaniel','Dachshund','German Shepherd','Golden Retriever','Great Dane','Husky','Labrador Retriever','Maltese','Mixed breed','Poodle','Pug','Rottweiler','Shih Tzu','Yorkshire Terrier','Other'];
-    var SEX_MAP = { 'intact-male':'Male', neutered:'Neutered male', 'intact-female':'Female', spayed:'Spayed female' };
+    var SEX_MAP = { 'intact-male':'Intact male', neutered:'Neutered male', 'intact-female':'Intact female', spayed:'Spayed female' };
 
     var DUMMY_OWNER = { name:'Jane Smith', phone:'617-555-0147', email:'jane.smith@email.com', street:'45 Commonwealth Ave', apt:'Apt 3B', neighborhood:'South End', zip:'02118' };
     var LOOKUP_RECORDS = [
-      { dogName:'Buddy', licenseNum:'A-00450', breed:'Labrador Retriever', sex:'intact-male',    ageY:'4', ageM:'0', color1:'Black',          color2:'',      licensed:'January 10, 2022', licenseExpiry:'March 31, 2023', licenseExpired:true,  vaccDate:'2021-08-16', vaccExpiry:'2024-08-12', rabiesExpired:true  },
-      { dogName:'Luna',  licenseNum:'A-00461', breed:'Golden Retriever',   sex:'spayed',  ageY:'3', ageM:'0', color1:'Golden / Yellow', color2:'',      licensed:'March 5, 2022',    licenseExpiry:'March 31, 2025', licenseExpired:true,  vaccDate:'2024-11-20', vaccExpiry:'2026-12-15', rabiesExpired:false },
-      { dogName:'Milo',  licenseNum:'A-00892', breed:'Beagle',             sex:'neutered',ageY:'2', ageM:'0', color1:'Brown',           color2:'White', licensed:'April 12, 2023',   licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2025-04-05', vaccExpiry:'2027-05-20', rabiesExpired:false }
+      { owner:'Jane Smith', dogName:'Buddy', licenseNum:'A-00450', breed:'Labrador Retriever', sex:'intact-male',  ageY:'4', ageM:'0', color1:'Black',          color2:'',      licensed:'January 10, 2022', licenseExpiry:'March 31, 2023', licenseExpired:true,  vaccDate:'2021-08-16', vaccExpiry:'2024-08-12', rabiesExpired:true  },
+      { owner:'Jane Smith', dogName:'Luna',  licenseNum:'A-00461', breed:'Golden Retriever',   sex:'spayed',       ageY:'3', ageM:'0', color1:'Golden / Yellow', color2:'',      licensed:'March 5, 2022',    licenseExpiry:'March 31, 2025', licenseExpired:true,  vaccDate:'2024-11-20', vaccExpiry:'2026-12-15', rabiesExpired:false },
+      { owner:'Jane Smith', dogName:'Milo',  licenseNum:'A-00892', breed:'Beagle',             sex:'neutered',     ageY:'2', ageM:'0', color1:'Brown',           color2:'White', licensed:'April 12, 2023',   licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2025-04-05', vaccExpiry:'2027-05-20', rabiesExpired:false },
+      { owner:'John Smith', dogName:'Max',   licenseNum:'A-00531', breed:'French Bulldog',     sex:'intact-male',  ageY:'5', ageM:'0', color1:'Brindle',         color2:'',      licensed:'April 2, 2024',    licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2023-05-10', vaccExpiry:'2025-05-10', rabiesExpired:true  },
+      { owner:'John Smith', dogName:'Penny', licenseNum:'A-00544', breed:'Corgi',              sex:'spayed',       ageY:'3', ageM:'0', color1:'Tan',             color2:'White', licensed:'February 8, 2022', licenseExpiry:'March 31, 2025', licenseExpired:true,  vaccDate:'2025-01-15', vaccExpiry:'2027-01-15', rabiesExpired:false },
+      { owner:'John Smith', dogName:'Rocky', licenseNum:'A-00558', breed:'Boxer',              sex:'neutered',     ageY:'6', ageM:'0', color1:'Fawn',            color2:'',      licensed:'March 20, 2024',   licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2025-06-10', vaccExpiry:'2027-06-10', rabiesExpired:false }
     ];
 
     var state = { step:1, path:'', owner:{name:'',phone:'',email:'',street:'',apt:'',neighborhood:'',zip:''}, dogs:[], activeDog:-1, totalFee:0, leaveDest:null };
@@ -941,8 +946,8 @@
       chk('d-am-'+i,   d.ageM,      'err-d-am-'+i);
       chk('d-c1-'+i,   d.color1,    'err-d-c1-'+i);
       chk('d-b1-'+i,   d.breed1,    'err-d-b1-'+i);
-      chk('d-vd-'+i,   d.vaccDate,  'err-d-vd-'+i);
-      chk('d-ed-'+i,   d.expDate,   'err-d-ed-'+i);
+      (function(){ var el=$('d-vd-'+i); var err=$('err-d-vd-'+i); if(!el) return; var val=d.vaccDate&&String(d.vaccDate).trim(); var valid=false; var msg='Vaccination date is required.'; if(val){ var today=new Date(); today.setHours(0,0,0,0); valid=new Date(val)<=today; msg=valid?'':'Vaccination date must be today or earlier.'; } el.setAttribute('aria-invalid',valid?'false':'true'); if(err){ err.textContent=msg; err.classList.toggle('is-visible',!valid); } if(!valid&&!firstErr) firstErr=el; if(!valid) ok=false; })();
+      (function(){ var el=$('d-ed-'+i); var err=$('err-d-ed-'+i); if(!el) return; var val=d.expDate&&String(d.expDate).trim(); var valid=false; var msg='Expiration date is required.'; if(val){ var today=new Date(); today.setHours(0,0,0,0); valid=new Date(val)>today; msg=valid?'':'Expiration date must be in the future.'; } el.setAttribute('aria-invalid',valid?'false':'true'); if(err){ err.textContent=msg; err.classList.toggle('is-visible',!valid); } if(!valid&&!firstErr) firstErr=el; if(!valid) ok=false; })();
       var showMethod=!d.fromLookup&&!(state.path==='new'&&i===0);
       if(showMethod){ var me=$('err-d-method-'+i),mg=$('rg-method-'+i); if(me){ var mv=!!d.method; me.classList.toggle('is-visible',!mv); if(mg) mg.classList.toggle('radio-group--error',!mv); if(!mv&&!firstErr) firstErr=mg||me; if(!mv) ok=false; } }
       var se=$('err-d-sex-'+i),sg=$('rg-sex-'+i); if(se){ var sv=!!d.sex; se.classList.toggle('is-visible',!sv); if(sg) sg.classList.toggle('radio-group--error',!sv); if(!sv&&!firstErr) firstErr=sg||se; if(!sv) ok=false; }
@@ -951,7 +956,7 @@
     }
 
     /* ── Dog model ── */
-    function newDog(){ return {name:'',ageY:'',ageM:'',color1:'',color2:'',breed1:'',breed2:'',sex:'',vaccDate:'',expDate:'',rabiesFile:'',spayFile:'',comments:'',method:'',fromLookup:false,done:false}; }
+    function newDog(){ return {name:'',ageY:'',ageM:'',color1:'',color2:'',breed1:'',breed2:'',sex:'',vaccDate:'',expDate:'',rabiesFile:'',spayFile:'',comments:'',method:'',fromLookup:false,rabiesWasExpired:false,done:false}; }
 
     /* ── Dog card HTML ── */
     function dogCardHTML(i){
@@ -1039,14 +1044,15 @@
           '</div>',
           '<p class="dog-form__section-head">Sex and spay/neuter status <span style="color:var(--cob-freedom-red)">*</span></p>',
           '<div class="radio-group" id="rg-sex-'+i+'">',
-            sexOpt(i,'intact-male',   'Male',          '$30',d.sex),
+            sexOpt(i,'intact-male',   'Intact male',   '$30',d.sex),
             sexOpt(i,'neutered',      'Neutered male', '$15',d.sex),
-            sexOpt(i,'intact-female', 'Female',        '$30',d.sex),
+            sexOpt(i,'intact-female', 'Intact female', '$30',d.sex),
             sexOpt(i,'spayed',        'Spayed female', '$15',d.sex),
           '</div>',
           '<span class="field-error" id="err-d-sex-'+i+'">Please select a sex and spay/neuter status.</span>',
           '<p class="dog-form__section-head">Rabies vaccination</p>',
           '<p class="dog-form__section-note">Your dog must have current rabies vaccination documentation. Enter the dates shown on the certificate.</p>',
+          d.rabiesWasExpired?'<p class="notice" style="margin-bottom:12px;">The rabies certificate on record for this dog has expired. Please enter the details from your dog\'s updated certificate.</p>':'',
           '<div class="field-row field-row--2col">',
             '<div class="field"><label for="d-vd-'+i+'">Vaccination date <span class="req" aria-hidden="true">*</span></label><input type="date" id="d-vd-'+i+'" value="'+esc(d.vaccDate)+'" data-f="vaccDate" data-i="'+i+'" aria-invalid="false"><span class="field-error" id="err-d-vd-'+i+'">Vaccination date is required.</span></div>',
             '<div class="field"><label for="d-ed-'+i+'">Expiration date <span class="req" aria-hidden="true">*</span></label><input type="date" id="d-ed-'+i+'" value="'+esc(d.expDate)+'" data-f="expDate" data-i="'+i+'" aria-invalid="false"><span class="field-error" id="err-d-ed-'+i+'">Expiration date is required.</span></div>',
@@ -1055,7 +1061,7 @@
             '<span class="file-upload__label">Rabies vaccination certificate <span class="file-upload__req" aria-hidden="true">*</span></span>',
             '<p class="file-upload__desc">Required for new applications. For renewals, upload a new or updated certificate if needed. Accepted: PDF, JPG, PNG. Max 5 MB.</p>',
             '<input type="file" class="file-upload__input" id="d-rf-'+i+'" accept=".pdf,.jpg,.jpeg,.png" data-fi="rabiesFile" data-i="'+i+'">',
-            d.rabiesFile?'<p class="file-upload__chosen is-visible" id="d-rfc-'+i+'">Selected: '+esc(d.rabiesFile)+'</p>':'<p class="file-upload__chosen" id="d-rfc-'+i+'"></p>',
+            d.rabiesFile==='(on file)'?'<p class="file-upload__chosen is-visible" id="d-rfc-'+i+'">Certificate on file — upload a new one only if updated.</p>':d.rabiesFile?'<p class="file-upload__chosen is-visible" id="d-rfc-'+i+'">Selected: '+esc(d.rabiesFile)+'</p>':'<p class="file-upload__chosen" id="d-rfc-'+i+'"></p>',
             '<span class="field-error" id="err-d-rf-'+i+'">Please upload a rabies vaccination certificate.</span>',
           '</div>',
           '<div class="file-upload">',
@@ -1192,11 +1198,11 @@
       var usingNumber=$('lm-number')&&$('lm-number').checked;
       var ok=true;
       if(usingNumber){
-        [['ls-num'],['ls-year-n'],['ls-dog-n']].forEach(function(f){ var el=$(f[0]); if(!el) return; var v=el.value.trim().length>0; el.setAttribute('aria-invalid',v?'false':'true'); if(!v) ok=false; });
+        [['ls-num'],['ls-dog-n']].forEach(function(f){ var el=$(f[0]); if(!el) return; var v=el.value.trim().length>0; el.setAttribute('aria-invalid',v?'false':'true'); if(!v) ok=false; });
         if($('search-number-val')) $('search-number-val').classList.toggle('is-visible',!ok);
         if(!ok) return;
       } else {
-        [['ls-fname'],['ls-lname'],['ls-year-name'],['ls-dog-name']].forEach(function(f){ var el=$(f[0]); if(!el) return; var v=el.value.trim().length>0; el.setAttribute('aria-invalid',v?'false':'true'); if(!v) ok=false; });
+        [['ls-fname'],['ls-lname'],['ls-dog-name']].forEach(function(f){ var el=$(f[0]); if(!el) return; var v=el.value.trim().length>0; el.setAttribute('aria-invalid',v?'false':'true'); if(!v) ok=false; });
         if($('search-name-val')) $('search-name-val').classList.toggle('is-visible',!ok);
         if(!ok) return;
       }
@@ -1218,11 +1224,13 @@
         var dogNameVal=(($('ls-dog-name')||{value:''}).value.trim()).toLowerCase();
         var r=LOOKUP_RECORDS.filter(function(rec){ return !dogNameVal||rec.dogName.toLowerCase().indexOf(dogNameVal)>=0; })[0]||LOOKUP_RECORDS[0];
         currentResult=r;
-        $('single-result-layout').removeAttribute('hidden');
-        $('multi-result-layout').setAttribute('hidden','');
-        $('result-subhead').textContent='We found a matching record. Review the information below before continuing.';
-        renderSingleResult(r);
-        renderRelatedDogs(r);
+        currentOwnerName=r.owner;
+        $('single-result-layout').setAttribute('hidden','');
+        $('related-dogs-section').setAttribute('hidden','');
+        $('multi-result-layout').removeAttribute('hidden');
+        var ownerDogs=LOOKUP_RECORDS.filter(function(rec){ return rec.owner===currentOwnerName; });
+        $('result-subhead').textContent='We found '+ownerDogs.length+' dog'+(ownerDogs.length!==1?'s':'')+' registered to '+currentOwnerName+'.';
+        renderNameSearchResults();
       }
       updateRenewButton();
     }
@@ -1231,6 +1239,15 @@
     $('related-dogs-list').addEventListener('click',function(e){
       var btn=e.target.closest('[data-ridx]');
       if(btn) toggleRelated(parseInt(btn.getAttribute('data-ridx'),10));
+    });
+    $('name-results-list').addEventListener('click',function(e){
+      var btn=e.target.closest('[data-ridx]');
+      if(btn){
+        var idx=parseInt(btn.getAttribute('data-ridx'),10);
+        if(selectedRelated.has(idx)) selectedRelated.delete(idx); else selectedRelated.add(idx);
+        renderNameSearchResults();
+        updateRenewButton();
+      }
     });
     ['ls-num','ls-year-n','ls-dog-n'].forEach(function(id){ var el=$(id); if(el) el.addEventListener('input',function(){ if(this.value.trim()){ this.setAttribute('aria-invalid','false'); } if($('search-number-val')) $('search-number-val').classList.remove('is-visible'); }); });
     ['ls-fname','ls-lname','ls-year-name','ls-dog-name'].forEach(function(id){ var el=$(id); if(el) el.addEventListener('input',function(){ if(this.value.trim()){ this.setAttribute('aria-invalid','false'); } if($('search-name-val')) $('search-name-val').classList.remove('is-visible'); }); });
@@ -1244,8 +1261,8 @@
       var spayLbl=(r.sex==='neutered'||r.sex==='spayed')?'Yes':'No';
       var color=[r.color1,r.color2].filter(Boolean).join(' and ');
       var fee=(r.sex==='neutered'||r.sex==='spayed')?'$15.00':'$30.00';
-      var licBadge=r.licenseExpired?'<span class="badge badge--expired">Expired</span>':'<span class="badge badge--active">Current</span>';
-      var rabBadge=r.rabiesExpired?'<span class="badge badge--warning">Rabies expired</span>':'';
+      var licBadge=r.licenseExpired?'<span class="badge badge--expired">License expired</span>':'<span class="badge badge--current">License current</span>';
+      var rabBadge=r.rabiesExpired?'<span class="badge badge--expired">Rabies expired</span>':'<span class="badge badge--current">Rabies current</span>';
       var actionText=isMatched?'Renew '+esc(r.dogName)+"'s license — "+fee:'Add '+esc(r.dogName)+' to renewal — '+fee;
       return '<div class="rcard'+(isMatched?' rcard--matched':'')+(isSel?' rcard--selected':'')+'" '+idAttr+'>'+
         '<div class="rcard__header"><p class="rcard__name">'+esc(r.dogName)+'</p>'+licBadge+rabBadge+'</div>'+
@@ -1260,7 +1277,8 @@
           '<span class="rcard__section">Rabies vaccination</span>'+
           kv('Vaccination date',r.vaccDate)+kv('Expiry date',r.vaccExpiry)+
         '</div>'+
-        '<div class="rcard__action"'+dataAttr+'><input type="checkbox" class="rcard__check" aria-hidden="true" tabindex="-1"'+(isSel?' checked':'')+' readonly><span class="rcard__action-text">'+actionText+'</span></div>'+
+        (!isMatched&&!r.licenseExpired?'':
+          '<div class="rcard__action"'+dataAttr+'><input type="checkbox" class="rcard__check" aria-hidden="true" tabindex="-1"'+(isSel?' checked':'')+' readonly><span class="rcard__action-text">'+actionText+'</span></div>')+
       '</div>';
     }
 
@@ -1287,38 +1305,17 @@
       var label=$('name-results-label');
       if(label) label.textContent='Dogs registered to '+esc(currentOwnerName);
       var html='';
-      LOOKUP_RECORDS.forEach(function(r,idx){
-        var isSel=selectedRelated.has(idx);
-        var licBadge=r.licenseExpired?'<span class="badge badge--expired">License expired</span>':'<span class="badge badge--active">License current</span>';
-        var rabBadge=r.rabiesExpired?'<span class="badge badge--warning">Rabies cert expired</span>':'<span class="badge badge--current">Rabies cert current</span>';
-        var sexLbl=SEX_MAP[r.sex]||r.sex;
-        html+='<div class="related-card'+(isSel?' related-card--selected':'')+'" id="nrcard-'+idx+'">'+
-          '<div class="related-card__info">'+
-            '<p class="related-card__name">'+esc(r.dogName)+'</p>'+
-            '<p class="related-card__sub">'+esc(r.breed)+' · '+esc(sexLbl)+' · License '+esc(r.licenseNum)+'</p>'+
-            '<div class="related-card__badges">'+licBadge+rabBadge+'</div>'+
-          '</div>'+
-          '<button type="button" class="btn-toggle-related'+(isSel?' btn-toggle-related--remove':'')+'" data-nridx="'+idx+'">'+
-            (isSel?'Remove':'Add to renewal')+
-          '</button>'+
-        '</div>';
+      LOOKUP_RECORDS.filter(function(r){ return r.owner===currentOwnerName; }).forEach(function(r){
+        var idx=LOOKUP_RECORDS.indexOf(r);
+        html+=dogCardHtml(r,false,selectedRelated.has(idx),'id="nrcard-'+idx+'"',' data-ridx="'+idx+'"');
       });
       $('name-results-list').innerHTML=html;
-      document.querySelectorAll('[data-nridx]').forEach(function(btn){
-        btn.addEventListener('click',function(){
-          var idx=parseInt(this.getAttribute('data-nridx'),10);
-          if(selectedRelated.has(idx)) selectedRelated.delete(idx);
-          else selectedRelated.add(idx);
-          renderNameSearchResults();
-          updateRenewButton();
-        });
-      });
     }
 
     function renderRelatedDogs(matched){
       var section=$('related-dogs-section');
       if(!section) return;
-      var related=LOOKUP_RECORDS.filter(function(r){ return r!==matched; });
+      var related=LOOKUP_RECORDS.filter(function(r){ return r!==matched&&r.owner===matched.owner; });
       if(!related.length){ section.setAttribute('hidden',''); return; }
       section.removeAttribute('hidden');
       var html='';
@@ -1339,9 +1336,15 @@
     function updateRenewButton(){
       var hasSelection=(selectedMatchedDog)||(selectedRelated.size>0);
       var btn=$('btn-renew');
+      var warning=$('renew-rabies-warning');
       if(!btn) return;
-      btn.textContent='Renew your license';
+      var selectedIndices=[];
+      if(selectedMatchedDog&&currentResult){ var matchIdx=LOOKUP_RECORDS.indexOf(currentResult); if(matchIdx>=0) selectedIndices.push(matchIdx); }
+      selectedRelated.forEach(function(ridx){ selectedIndices.push(ridx); });
+      var hasExpiredRabies=selectedIndices.some(function(idx){ return LOOKUP_RECORDS[idx]&&LOOKUP_RECORDS[idx].rabiesExpired; });
+      btn.textContent='Continue renewal';
       btn.disabled=!hasSelection;
+      if(warning) warning.hidden=!(hasSelection&&hasExpiredRabies);
     }
 
     $('btn-renew').addEventListener('click',function(){
@@ -1361,7 +1364,7 @@
         .filter(function(idx){ return Number.isInteger(idx) && !!LOOKUP_RECORDS[idx]; })
         .map(function(idx){
           var r=LOOKUP_RECORDS[idx];
-          return Object.assign(newDog(),{name:r.dogName,breed1:r.breed,color1:r.color1,color2:r.color2||'',sex:r.sex,ageY:r.ageY,ageM:r.ageM,vaccDate:r.vaccDate,expDate:r.vaccExpiry,method:'renewal',fromLookup:true,done:false});
+          return Object.assign(newDog(),{name:r.dogName,breed1:r.breed,color1:r.color1,color2:r.color2||'',sex:r.sex,ageY:r.ageY,ageM:r.ageM,vaccDate:r.rabiesExpired?'':r.vaccDate,expDate:r.rabiesExpired?'':r.vaccExpiry,rabiesFile:r.rabiesExpired?'':'(on file)',rabiesWasExpired:!!r.rabiesExpired,method:'renewal',fromLookup:true,done:false});
         });
       if(!state.dogs.length) return;
       state.activeDog=0;
