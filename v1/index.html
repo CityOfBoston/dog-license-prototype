@@ -9,45 +9,52 @@
   <link href="https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,400;0,700;1,400&family=Montserrat:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles.css">
   <style>
-    /* ── Layout shell ── */
-    .app-outer { background:var(--cob-off-white); min-height:60vh; }
-    .app-container { max-width:1060px; margin:0 auto; padding:0 var(--hero-pad,40px) 80px; }
-    @media(max-width:1023px){.app-container{padding:0 var(--sp-400,24px) 60px;}}
-    @media(max-width:767px) {.app-container{padding:0 16px 48px;}}
+    /* ── Layout shell (full-bleed; edges align with the header logo padding) ── */
+    :root { --page-pad:64px; --navw:412px; }
+    @media(max-width:1023px){ :root{ --navw:280px; } }
+    @media(max-width:767px){ :root{ --page-pad:20px; } }
+    .app-outer { background:#fff; min-height:60vh; overflow-x:clip; }
+    .app-container { width:100%; padding:0; }
 
-    .app-breadcrumb { padding:16px 0 20px; }
+    .app-breadcrumb { max-width:var(--max-width,1280px); margin:0 auto; padding:16px var(--page-pad) 20px; }
     .app-breadcrumb ol { display:flex;flex-wrap:wrap;align-items:center;list-style:none;font-family:var(--font-ui);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em; }
     .app-breadcrumb li+li::before { content:"›";padding:0 6px;color:var(--cob-text-weak);font-weight:400; }
     .app-breadcrumb a { color:var(--cob-theme);text-decoration:none; }
     .app-breadcrumb a:hover { text-decoration:underline; }
     .app-breadcrumb [aria-current="page"] { color:var(--cob-freedom-red); }
 
-    .app-page-title { font-family:var(--font-ui);font-weight:800;font-size:clamp(22px,3.2vw,34px);color:var(--cob-navy);letter-spacing:.01em;margin-bottom:28px; }
+    .app-page-title { font-family:var(--font-ui);font-weight:800;font-size:clamp(22px,3.2vw,34px);color:var(--cob-navy);letter-spacing:.01em;margin:0 0 16px; }
+    .app-container > .app-page-title { max-width:var(--max-width,1280px);margin:0 auto 16px;padding:0 var(--page-pad); }
 
     /* ── Form layout ── */
     .app-layout { display:flex;flex-direction:column;gap:0; }
+    .app-layout.full-width-mode { max-width:var(--max-width,1280px);margin:0 auto;padding:0 var(--page-pad); }
     .app-layout.full-width-mode .cob-stepper { display:none; }
 
-    /* ── CoB Stepper ── */
-    .cob-stepper { background:#f6f6f6;margin:0 calc(-1*var(--hero-pad,40px)); }
-    @media(max-width:1023px){.cob-stepper{margin:0 calc(-1*var(--sp-400,24px));}}
-    @media(max-width:767px){.cob-stepper{margin:0 -16px;}}
+    /* ── CoB Stepper (compact bar, mobile) ── */
+    .cob-stepper { background:#f6f6f6; }
     .cob-stepper__content { padding:8px 20px; }
     .cob-stepper__label { font-family:var(--font-ui);font-weight:700;font-size:16px;color:#1b1b1b;margin:0;line-height:1.4; }
     .cob-stepper__counter { font-family:var(--font-ui);font-size:16px;color:var(--cob-navy);margin:0; }
     .cob-stepper__bar { display:flex;height:8px;gap:2px; }
     .cob-stepper__segment { flex:1;background:#bec0c1;transition:background .2s; }
     .cob-stepper__segment--done,.cob-stepper__segment--current { background:var(--cob-theme); }
-    #views-wrap { margin-top:24px;max-width:720px; }
+    .app-layout.full-width-mode #views-wrap { max-width:720px;padding-bottom:80px; }
+    /* ── Pages without the left nav (intro, lookup, results, no match): content block centered left/right ── */
+    .app-outer.is-centered #views-wrap { margin-left:auto;margin-right:auto; }
+    .app-outer.is-centered .app-container > .app-page-title { max-width:calc(720px + 2*var(--page-pad)); }
+    .app-layout:not(.full-width-mode) #views-wrap { padding:24px 20px 48px; }
 
-    /* ── Vertical stepper (desktop ≥768px) ── */
+    /* ── Vertical stepper (desktop ≥768px): gray left nav, white content ── */
     .cob-stepper-v { display:none; }
     @media(min-width:768px){
-      .app-layout:not(.full-width-mode) { flex-direction:row;align-items:flex-start;gap:40px; }
+      .app-layout:not(.full-width-mode) { display:grid;grid-template-columns:max(0px,calc((100% - var(--max-width,1280px))/2)) var(--navw) minmax(0,1fr);align-items:stretch; }
       .app-layout:not(.full-width-mode) .cob-stepper { display:none; }
-      .app-layout:not(.full-width-mode) #views-wrap { margin-top:0;flex:1; }
-      .app-layout:not(.full-width-mode) .cob-stepper-v { display:block;width:200px;flex-shrink:0;padding-top:4px;position:sticky;top:24px; }
+      .app-layout:not(.full-width-mode) .cob-stepper-v { display:block;grid-column:2;position:relative;isolation:isolate;padding:28px 0 40px var(--page-pad); }
+      .app-layout:not(.full-width-mode) .cob-stepper-v::before { content:"";position:absolute;top:0;bottom:0;right:0;left:-100vw;background:#f6f6f6;z-index:-1; }
+      .app-layout:not(.full-width-mode) #views-wrap { grid-column:3;max-width:784px;margin-top:0;padding:28px 24px 80px 40px; }
     }
+    .cob-stepper-v__inner { position:sticky;top:24px; }
     .csv-step { display:flex;gap:12px;align-items:flex-start; }
     .csv-step__track { display:flex;flex-direction:column;align-items:center; }
     .csv-step__circle { width:32px;height:32px;border-radius:50%;border:1px solid #909395;background:white;display:flex;align-items:center;justify-content:center;font-family:var(--font-ui);font-weight:700;font-size:13px;color:#909395;flex-shrink:0;transition:all .2s; }
@@ -289,6 +296,13 @@
     .rabies-alert__icon { font-size:18px;flex-shrink:0; }
     .rabies-alert__text { font-family:var(--font-ui);font-size:16px;color:#5a3c00;line-height:1.55; }
     .rabies-alert__text strong { color:#7a5000; }
+    /* CoB Design System alert — Intent=Danger, Heading + Text */
+    .cob-alert { display:flex;gap:12px;align-items:flex-start;padding:20px;border-radius:4px;margin-bottom:24px;color:#1b1b1b; }
+    .cob-alert--danger { background:#fee8e6;border-left:4px solid #c20f04; }
+    .cob-alert__icon { flex-shrink:0;width:24px;height:24px; }
+    .cob-alert__content { display:flex;flex-direction:column;gap:4px;min-width:0; }
+    .cob-alert__heading { font-family:var(--font-ui);font-weight:600;font-size:16px;line-height:24px;margin:0; }
+    .cob-alert__text { font-family:var(--font-ui);font-weight:400;font-size:16px;line-height:24px;margin:0; }
     /* ── Lookup result card ── */
     .rcard { border:1px solid #d2d2d2;border-radius:4px;overflow:hidden;margin-bottom:12px;background:white;transition:border-color .15s; }
     .rcard--matched { border:2px solid var(--cob-theme); }
@@ -390,7 +404,6 @@
           <ol id="breadcrumb-list"></ol>
         </nav>
 
-        <h1 class="app-page-title" id="app-title"></h1>
 
         <div class="app-layout full-width-mode" id="app-layout">
 
@@ -407,6 +420,7 @@
           </div>
 
           <nav class="cob-stepper-v" id="step-nav-v" aria-label="Application steps">
+            <div class="cob-stepper-v__inner">
             <div class="csv-step csv-step--active" id="csv-step-1">
               <div class="csv-step__track">
                 <div class="csv-step__circle" id="csv-circle-1">1</div>
@@ -427,9 +441,12 @@
               </div>
               <p class="csv-step__label">Review</p>
             </div>
+            </div>
           </nav>
 
           <div id="views-wrap">
+            <h1 class="app-page-title" id="app-title"></h1>
+
 
             <!-- ══ LANDING ══ -->
             <section id="view-landing" class="app-view">
@@ -639,9 +656,12 @@
             <section id="view-lookup-noresult" class="app-view" aria-labelledby="h-lookup-noresult">
               <h2 class="view-heading" id="h-lookup-noresult">We couldn't find a matching license</h2>
               <p class="view-subhead">We searched for the license you entered, but no record matched.</p>
-              <div class="rabies-alert" style="background:#fdeeee;border-color:#c0392b;">
-                <span class="rabies-alert__icon">&#10060;</span>
-                <div class="rabies-alert__text" style="color:#7a1f1f;"><strong>No records found</strong> — Check the details you entered and try again.</div>
+              <div class="cob-alert cob-alert--danger" role="alert">
+                <svg class="cob-alert__icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="12" cy="12" r="9.25" stroke="#1b1b1b" stroke-width="2"/><path d="M12 7v6" stroke="#1b1b1b" stroke-width="2" stroke-linecap="round"/><circle cx="12" cy="16.5" r="1.25" fill="#1b1b1b"/></svg>
+                <div class="cob-alert__content">
+                  <p class="cob-alert__heading">No records found</p>
+                  <p class="cob-alert__text">Check the details you entered and try again.</p>
+                </div>
               </div>
               <div class="lookup-form-card">
                 <p class="lookup-form-card__heading">Things to try</p>
@@ -895,6 +915,7 @@
     /* ── Layout mode ── */
     function setMode(mode){
       var layout=$('app-layout');
+      var outer=document.querySelector('.app-outer'); if(outer) outer.classList.toggle('is-centered',mode!=='form');
       var bc=$('breadcrumb-list');
       var title=$('app-title');
       if(mode==='form'){
@@ -1500,6 +1521,17 @@
       $('renewal-lookup-wrap').hidden=true; $('btn-choosepath-continue').style.display='';
       $('btn-choosepath-continue').click();
     });
+
+    /* ── Page title placement: first item of the content column on desktop, above the step bar on mobile ── */
+    var mqDesktop=window.matchMedia('(min-width:768px)');
+    function placeTitle(){
+      var t=$('app-title'), vw=$('views-wrap'), layout=$('app-layout');
+      if(!t||!vw||!layout) return;
+      if(mqDesktop.matches){ if(t.parentNode!==vw) vw.insertBefore(t,vw.firstChild); }
+      else if(t.parentNode===vw){ layout.parentNode.insertBefore(t,layout); }
+    }
+    if(mqDesktop.addEventListener) mqDesktop.addEventListener('change',placeTitle); else mqDesktop.addListener(placeTitle);
+    placeTitle();
 
     /* ── Initial routing ── */
     if(window.location.hash==='#lookup'){ setMode('lookup'); showView('view-choose-path'); $('path-selector').hidden=true; var pr=$('path-renewal'); if(pr) pr.checked=true; $('renewal-lookup-wrap').hidden=false; $('btn-choosepath-continue').style.display='none'; }
