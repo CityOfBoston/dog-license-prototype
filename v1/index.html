@@ -871,11 +871,11 @@
     var DUMMY_OWNER = { name:'Jane Smith', phone:'617-555-0147', email:'jane.smith@email.com', street:'45 Commonwealth Ave', apt:'Apt 3B', neighborhood:'South End', zip:'02118' };
     var LOOKUP_RECORDS = [
       { owner:'Jane Smith', dogName:'Buddy', licenseNum:'A-00450', breed:'Labrador Retriever', sex:'intact-male',  ageY:'4', ageM:'0', color1:'Black',          color2:'',      licensed:'January 10, 2022', licenseExpiry:'March 31, 2023', licenseExpired:true,  vaccDate:'2021-08-16', vaccExpiry:'2024-08-12', rabiesExpired:true  },
-      { owner:'Jane Smith', dogName:'Luna',  licenseNum:'A-00461', breed:'Golden Retriever',   sex:'spayed',       ageY:'3', ageM:'0', color1:'Golden / Yellow', color2:'',      licensed:'March 5, 2022',    licenseExpiry:'March 31, 2025', licenseExpired:true,  vaccDate:'2024-11-20', vaccExpiry:'2026-12-15', rabiesExpired:false },
+      { owner:'Jane Smith', dogName:'Luna',  licenseNum:'A-00461', breed:'Golden Retriever', breed2:'Labrador Retriever', sex:'spayed',       ageY:'3', ageM:'0', color1:'Golden / Yellow', color2:'',      licensed:'March 5, 2022',    licenseExpiry:'March 31, 2025', licenseExpired:true,  vaccDate:'2024-11-20', vaccExpiry:'2026-12-15', rabiesExpired:false },
       { owner:'Jane Smith', dogName:'Milo',  licenseNum:'A-00892', breed:'Beagle',             sex:'neutered',     ageY:'2', ageM:'0', color1:'Brown',           color2:'White', licensed:'April 12, 2023',   licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2025-04-05', vaccExpiry:'2027-05-20', rabiesExpired:false },
-      { owner:'John Smith', dogName:'Max',   licenseNum:'A-00531', breed:'French Bulldog',     sex:'intact-male',  ageY:'5', ageM:'0', color1:'Brindle',         color2:'',      licensed:'April 2, 2024',    licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2023-05-10', vaccExpiry:'2025-05-10', rabiesExpired:true  },
-      { owner:'John Smith', dogName:'Penny', licenseNum:'A-00544', breed:'Corgi',              sex:'spayed',       ageY:'3', ageM:'0', color1:'Tan',             color2:'White', licensed:'February 8, 2022', licenseExpiry:'March 31, 2025', licenseExpired:true,  vaccDate:'2025-01-15', vaccExpiry:'2027-01-15', rabiesExpired:false },
-      { owner:'John Smith', dogName:'Rocky', licenseNum:'A-00558', breed:'Boxer',              sex:'neutered',     ageY:'6', ageM:'0', color1:'Fawn',            color2:'',      licensed:'March 20, 2024',   licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2025-06-10', vaccExpiry:'2027-06-10', rabiesExpired:false }
+      { owner:'John Smith', dogName:'Max',   licenseNum:'A-00531', breed:'Bulldog', breed2:'Boston Terrier',           sex:'intact-male',  ageY:'5', ageM:'0', color1:'Brindle',         color2:'',      licensed:'April 2, 2024',    licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2023-05-10', vaccExpiry:'2025-05-10', rabiesExpired:true  },
+      { owner:'John Smith', dogName:'Penny', licenseNum:'A-00544', breed:'Other',              sex:'spayed',       ageY:'3', ageM:'0', color1:'Tan / Beige',           color2:'White', licensed:'February 8, 2022', licenseExpiry:'March 31, 2025', licenseExpired:true,  vaccDate:'2025-01-15', vaccExpiry:'2027-01-15', rabiesExpired:false },
+      { owner:'John Smith', dogName:'Rocky', licenseNum:'A-00558', breed:'Boxer',              sex:'neutered',     ageY:'6', ageM:'0', color1:'Tan / Beige',            color2:'',      licensed:'March 20, 2024',   licenseExpiry:'March 31, 2027', licenseExpired:false, vaccDate:'2025-06-10', vaccExpiry:'2027-06-10', rabiesExpired:false }
     ];
 
     var state = { step:1, path:'', owner:{name:'',phone:'',email:'',street:'',apt:'',neighborhood:'',zip:''}, dogs:[], activeDog:-1, totalFee:0, leaveDest:null };
@@ -1303,7 +1303,7 @@
         (r.rabiesExpired?'<div class="rcard__rabies"><p class="rcard__rabies-title">Rabies certificate expired</p><p class="rcard__rabies-body">An up-to-date rabies certificate will be needed before this renewal can be processed.</p></div>':'')+
         '<div class="rcard__details">'+
           '<span class="rcard__section">Dog details</span>'+
-          kv('Breed',r.breed)+kv('Sex',sexLbl)+kv('Age',r.ageY+' year'+(r.ageY!=='1'?'s':''))+kv('Spayed or neutered',spayLbl)+kv('Coat color',color)+
+          kv('Breed',[r.breed,r.breed2].filter(Boolean).join(' / '))+kv('Sex',sexLbl)+kv('Age',r.ageY+' year'+(r.ageY!=='1'?'s':''))+kv('Spayed or neutered',spayLbl)+kv('Coat color',color)+
           '<hr class="rcard__divider">'+
           '<span class="rcard__section">License details</span>'+
           kv('Date licensed',r.licensed)+kv('License expiry',r.licenseExpiry)+
@@ -1404,7 +1404,7 @@
         .filter(function(idx){ return Number.isInteger(idx) && !!LOOKUP_RECORDS[idx]; })
         .map(function(idx){
           var r=LOOKUP_RECORDS[idx];
-          return Object.assign(newDog(),{name:r.dogName,breed1:r.breed,color1:r.color1,color2:r.color2||'',sex:r.sex,ageY:r.ageY,ageM:r.ageM,vaccDate:r.rabiesExpired?'':r.vaccDate,expDate:r.rabiesExpired?'':r.vaccExpiry,rabiesFile:r.rabiesExpired?'':'(on file)',rabiesWasExpired:!!r.rabiesExpired,method:'renewal',fromLookup:true,done:false});
+          return Object.assign(newDog(),{name:r.dogName,breed1:r.breed,breed2:r.breed2||'',color1:r.color1,color2:r.color2||'',sex:r.sex,ageY:r.ageY,ageM:r.ageM,vaccDate:r.rabiesExpired?'':r.vaccDate,expDate:r.rabiesExpired?'':r.vaccExpiry,rabiesFile:r.rabiesExpired?'':'(on file)',rabiesWasExpired:!!r.rabiesExpired,method:'renewal',fromLookup:true,done:false});
         });
       if(!state.dogs.length) return;
       state.activeDog=0;
