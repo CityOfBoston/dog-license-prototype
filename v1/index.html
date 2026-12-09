@@ -635,6 +635,36 @@
               </div>
             </section>
 
+            <!-- ══ LOOKUP: No results (PREVIEW) ══ -->
+            <section id="view-lookup-noresult" class="app-view" aria-labelledby="h-lookup-noresult">
+              <h2 class="view-heading" id="h-lookup-noresult">We couldn't find a matching license</h2>
+              <p class="view-subhead">We searched for the license you entered, but no record matched.</p>
+              <div class="rabies-alert" style="background:#fdeeee;border-color:#c0392b;">
+                <span class="rabies-alert__icon">&#10060;</span>
+                <div class="rabies-alert__text" style="color:#7a1f1f;"><strong>No records found</strong> — Check the details you entered and try again.</div>
+              </div>
+              <div class="lookup-form-card">
+                <p class="lookup-form-card__heading">Things to try</p>
+                <ul style="font-family:var(--font-ui);font-size:16px;color:#58585b;line-height:1.7;padding-left:20px;">
+                  <li>Check the license number for typos. It looks like A-00450.</li>
+                  <li>Make sure the dog's name is spelled the way it was on the application.</li>
+                  <li>If you moved or changed your name, search by owner name instead, or the other way around.</li>
+                </ul>
+              </div>
+              <div class="step-buttons">
+                <button type="button" class="btn-back" id="btn-noresult-again">
+                  <svg width="14" height="14" viewBox="0 0 14 14" fill="none" aria-hidden="true"><path d="M9 2L4 7l5 5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                  Search again
+                </button>
+                <button type="button" class="btn-primary" id="btn-noresult-new">Apply for a new license</button>
+              </div>
+              <div class="results-help">
+                <p class="results-help__heading">Still can't find your license?</p>
+                <p>Call Animal Care and Control and we can look it up for you.</p>
+                <p style="margin-top:8px;"><a href="tel:6176355348" style="color:var(--cob-theme);">617-635-5348</a> · Monday–Friday, 8 a.m.–4 p.m.<br><a href="mailto:animalcontrol@boston.gov" style="color:var(--cob-theme);">animalcontrol@boston.gov</a></p>
+              </div>
+            </section>
+
             <!-- ══ STEP 1: Owner ══ -->
             <section id="view-owner" class="app-view" aria-labelledby="h-owner">
               <h2 class="view-heading" id="h-owner">Owner information</h2>
@@ -1208,12 +1238,16 @@
       }
       selectedRelated=new Set();
       selectedMatchedDog=false;
+      var _nv=($('ls-num')||{value:''}).value.trim().toUpperCase(), _dn=((usingNumber?$('ls-dog-n'):$('ls-dog-name'))||{value:''}).value.trim().toLowerCase();
+      var _fn=($('ls-fname')||{value:''}).value.trim().toLowerCase(), _ln=($('ls-lname')||{value:''}).value.trim().toLowerCase();
+      var _hit=LOOKUP_RECORDS.filter(function(rec){ if(usingNumber) return !!_nv&&rec.licenseNum.toUpperCase()===_nv; return !!_fn&&!!_ln&&rec.owner.toLowerCase()===(_fn+' '+_ln); });
+      if(!_hit.length){ setMode('landing'); showView('view-lookup-noresult'); return; }
       setMode('landing'); showView('view-lookup-results');
       if(usingNumber){
         searchMode='number';
         var numVal=(($('ls-num')||{value:''}).value.trim()).toUpperCase();
         var dogNameVal=(($('ls-dog-n')||{value:''}).value.trim()).toLowerCase();
-        var r=LOOKUP_RECORDS.filter(function(rec){ return (!numVal||rec.licenseNum.toUpperCase().indexOf(numVal)>=0)&&(!dogNameVal||rec.dogName.toLowerCase().indexOf(dogNameVal)>=0); })[0]||LOOKUP_RECORDS[0];
+        var r=_hit[0];
         currentResult=r;
         $('single-result-layout').removeAttribute('hidden');
         $('multi-result-layout').setAttribute('hidden','');
@@ -1222,7 +1256,7 @@
       } else {
         searchMode='name';
         var dogNameVal=(($('ls-dog-name')||{value:''}).value.trim()).toLowerCase();
-        var r=LOOKUP_RECORDS.filter(function(rec){ return !dogNameVal||rec.dogName.toLowerCase().indexOf(dogNameVal)>=0; })[0]||LOOKUP_RECORDS[0];
+        var r=_hit.filter(function(rec){ return !dogNameVal||rec.dogName.toLowerCase().indexOf(dogNameVal)>=0; })[0]||_hit[0];
         currentResult=r;
         currentOwnerName=r.owner;
         $('single-result-layout').setAttribute('hidden','');
@@ -1356,7 +1390,13 @@
       setPath('renewal');
       startRenewal();
     });
-    $('btn-find-another').addEventListener('click',function(){ lookupSelected=[]; currentResult=null; selectedRelated=new Set(); selectedMatchedDog=false; searchMode=''; currentOwnerName=''; setMode('lookup'); showView('view-choose-path'); $('path-selector').hidden=true; var pr=$('path-renewal'); if(pr) pr.checked=true; $('renewal-lookup-wrap').hidden=false; $('btn-choosepath-continue').style.display='none'; });
+    function resetLookupForm(){
+      ['ls-num','ls-year-n','ls-dog-n','ls-fname','ls-lname','ls-year-name','ls-dog-name'].forEach(function(id){ var el=$(id); if(el){ el.value=''; el.setAttribute('aria-invalid','false'); } });
+      ['search-number-val','search-name-val','choosepath-val-summary'].forEach(function(id){ var el=$(id); if(el) el.classList.remove('is-visible'); });
+      var ln=$('lm-number'); if(ln) ln.checked=true; var lm=$('lm-name'); if(lm) lm.checked=false;
+      $('lookup-form-number').hidden=false; $('lookup-form-name').hidden=true;
+    }
+    $('btn-find-another').addEventListener('click',function(){ resetLookupForm(); lookupSelected=[]; currentResult=null; selectedRelated=new Set(); selectedMatchedDog=false; searchMode=''; currentOwnerName=''; setMode('lookup'); showView('view-choose-path'); $('path-selector').hidden=true; var pr=$('path-renewal'); if(pr) pr.checked=true; $('renewal-lookup-wrap').hidden=false; $('btn-choosepath-continue').style.display='none'; });
 
     function startRenewal(){
       state.owner=Object.assign({},DUMMY_OWNER);
@@ -1445,6 +1485,20 @@
       var d0=newDog(); d0.method='new'; state.dogs=[d0]; state.activeDog=0;
       state.owner={name:'',phone:'',email:'',street:'',apt:'',neighborhood:'',zip:''};
       restoreOwner(); showStep(1); renderDogs();
+    });
+
+    /* ── No-result view actions (preview) ── */
+    $('btn-noresult-again').addEventListener('click',function(){
+      lookupSelected=[]; currentResult=null; selectedRelated=new Set(); selectedMatchedDog=false; searchMode=''; currentOwnerName='';
+      setMode('lookup'); showView('view-choose-path'); $('path-selector').hidden=true;
+      var pr=$('path-renewal'); if(pr) pr.checked=true;
+      $('renewal-lookup-wrap').hidden=false; $('btn-choosepath-continue').style.display='none';
+    });
+    $('btn-noresult-new').addEventListener('click',function(){
+      setMode('landing'); showView('view-choose-path'); $('path-selector').hidden=false;
+      var pn=$('path-new'); if(pn) pn.checked=true; var pr=$('path-renewal'); if(pr) pr.checked=false;
+      $('renewal-lookup-wrap').hidden=true; $('btn-choosepath-continue').style.display='';
+      $('btn-choosepath-continue').click();
     });
 
     /* ── Initial routing ── */
