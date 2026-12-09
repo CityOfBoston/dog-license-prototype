@@ -702,7 +702,7 @@ cob-unavheader, cob-unavfooter { display: block; }
 .fee-table thead th {
   padding: var(--sp-150) var(--sp-200);
   font-weight: 700;
-  font-size: 14px;
+  font-size: 16px;
   line-height: 24px;
   color: var(--cob-white);
   text-align: left;
@@ -713,9 +713,9 @@ cob-unavheader, cob-unavfooter { display: block; }
 
 .fee-table tbody td {
   padding: var(--sp-150) var(--sp-200);
-  font-size: 15px;
+  font-size: 16px;
   line-height: 24px;
-  color: var(--cob-navy);
+  color: #1b1b1b;
   border-top: 1px solid var(--cob-neutral-100);
 }
 

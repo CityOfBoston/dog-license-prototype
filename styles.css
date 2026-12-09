@@ -907,8 +907,9 @@ body {
 
 .process-list__desc address {
   font-family: var(--font-ui);
-  font-size: 15px;
-  line-height: 1.6;
+  font-size: 16px;
+  line-height: 24px;
+  font-style: normal;
   color: var(--cob-text-weak);
   margin-top: var(--sp-100);
 }
@@ -1321,4 +1322,26 @@ body {
   clip: rect(0,0,0,0);
   white-space: nowrap;
   border: 0;
+}
+
+/* Apply online accordion: document list inside a step, and the closing note */
+.process-list__desc ul { list-style: disc; padding-left: 1.5em; margin: 8px 0 0; }
+.process-list__desc ul li {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--cob-text-weak);
+  letter-spacing: 0.044em;
+  margin-bottom: 4px;
+}
+.accordion-panel .accordion-note {
+  font-family: var(--font-ui);
+  font-weight: 400;
+  font-size: 16px;
+  line-height: 24px;
+  color: var(--cob-text-weak);
+  letter-spacing: 0.044em;
+  margin: 0;
+  padding-top: var(--sp-100, 8px);
 }
